@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Merger - Drag & Drop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .logo-container {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .ssk-logo {
+            height: 104px;
+            width: auto;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+        
+        .ssk-logo:hover {
+            transform: scale(1.05);
+        }
+        
+        .footer {
+            margin-top: 4rem;
+            padding: 2rem 0;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .playbook-logo-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .powered-by {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .playbook-logo {
+            height: 60px;
+            width: auto;
+            filter: brightness(0) invert(1);
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+        
+        .playbook-logo:hover {
+            opacity: 1;
+        }
+        
+        .main-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .drop-zone {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 4rem 2rem;
+            text-align: center;
+            margin: 2rem;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            position: relative;
+        }
+        
+        .drop-zone.dragover {
+            border-color: #764ba2;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+            transform: scale(1.02);
+        }
+        
+        .drop-zone-content {
+            pointer-events: none;
+        }
+        
+        .drop-zone h3 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .drop-zone p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        
+        .file-input-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .file-input-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .controls-section {
+            padding: 2rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .control-group {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #495057;
+        }
+        
+        .control-group select,
+        .control-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .control-group select:focus,
+        .control-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+        
+        .files-section {
+            padding: 2rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .files-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .files-header h3 {
+            color: #495057;
+            font-weight: 600;
+        }
+        
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        .clear-btn:hover {
+            background: #c82333;
+        }
+        
+        .file-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+        
+        .file-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .file-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.1);
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.25rem;
+        }
+        
+        .file-details {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .remove-file {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+        
+        .remove-file:hover {
+            background: #c82333;
+        }
+        
+        .merge-section {
+            padding: 2rem;
+            text-align: center;
+            background: #f8f9fa;
+        }
+        
+        .merge-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 1.25rem 3rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.3);
+        }
+        
+        .merge-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(40, 167, 69, 0.4);
+        }
+        
+        .merge-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        .progress-section {
+            padding: 2rem;
+            text-align: center;
+            display: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .result-section {
+            padding: 2rem;
+            text-align: center;
+            display: none;
+        }
+        
+        .download-btn {
+            background: linear-gradient(45deg, #17a2b8, #007bff);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(23, 162, 184, 0.3);
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(23, 162, 184, 0.4);
+        }
+        
+        .stats {
+            margin-top: 1rem;
+            color: #6c757d;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <img src="images/SSK Music New Logo.png" alt="SSK Music Logo" class="ssk-logo">
+            </div>
+            <h1>📚 Easy Document Merger</h1>
+            <p>Drag & drop your files to merge them into a single document</p>
+        </div>
+        
+        <div class="main-panel">
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-content">
+                    <h3>📁 Drop Files Here</h3>
+                    <p>Drop your text files here or click to browse</p>
+                    <input type="file" id="fileInput" class="file-input" multiple accept=".txt,.md,.text,.log,.csv,.py,.js,.html,.css">
+                    <button class="file-input-btn" onclick="document.getElementById('fileInput').click()">
+                        Browse Files
+                    </button>
+                </div>
+            </div>
+            
+            <div class="controls-section">
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="headerStyle">Header Style</label>
+                        <select id="headerStyle">
+                            <option value="simple">Simple (===== FILE: filename =====)</option>
+                            <option value="detailed">Detailed (with file info)</option>
+                            <option value="markdown">Markdown (## filename)</option>
+                            <option value="none">None (no headers)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="separator">Separator Between Files</label>
+                        <select id="separator">
+                            <option value="\n\n">Two line breaks</option>
+                            <option value="\n\n---\n\n">Horizontal rule</option>
+                            <option value="\n\n***\n\n">Asterisk divider</option>
+                            <option value="\n\n">Custom...</option>
+                        </select>
+                        <input type="text" id="customSeparator" placeholder="Custom separator..." style="margin-top: 0.5rem; display: none;">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="outputName">Output Filename</label>
+                        <input type="text" id="outputName" value="merged_documents.txt" placeholder="merged_documents.txt">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Options</label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="includeStats" checked>
+                            <label for="includeStats">Include file statistics</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="includeToc">
+                            <label for="includeToc">Include table of contents</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="sortFiles" checked>
+                            <label for="sortFiles">Sort files alphabetically</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="files-section" id="filesSection" style="display: none;">
+                <div class="files-header">
+                    <h3 id="fileCount">No files selected</h3>
+                    <button class="clear-btn" id="clearFiles">Clear All</button>
+                </div>
+                <div class="file-list" id="fileList"></div>
+            </div>
+            
+            <div class="merge-section">
+                <button class="merge-btn" id="mergeBtn" disabled>
+                    🚀 Merge Documents
+                </button>
+            </div>
+            
+            <div class="progress-section" id="progressSection">
+                <h3>Processing files...</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="progressText">0%</div>
+            </div>
+            
+            <div class="result-section" id="resultSection">
+                <h3>✅ Merge Complete!</h3>
+                <a href="#" class="download-btn" id="downloadBtn" download="merged_documents.txt">
+                    📥 Download Merged Document
+                </a>
+                <div class="stats" id="mergeStats"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class DocumentMerger {
+            constructor() {
+                this.files = [];
+                this.initializeEventListeners();
+            }
+            
+            initializeEventListeners() {
+                const dropZone = document.getElementById('dropZone');
+                const fileInput = document.getElementById('fileInput');
+                const mergeBtn = document.getElementById('mergeBtn');
+                const clearBtn = document.getElementById('clearFiles');
+                
+                // Drag and drop events
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('dragover');
+                });
+                
+                dropZone.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('dragover');
+                });
+                
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('dragover');
+                    this.handleFiles(e.dataTransfer.files);
+                });
+                
+                // File input change
+                fileInput.addEventListener('change', (e) => {
+                    this.handleFiles(e.target.files);
+                });
+                
+                // Merge button
+                mergeBtn.addEventListener('click', () => {
+                    this.mergeFiles();
+                });
+                
+                // Clear button
+                clearBtn.addEventListener('click', () => {
+                    this.clearFiles();
+                });
+                
+                // Separator change
+                document.getElementById('separator').addEventListener('change', (e) => {
+                    const customInput = document.getElementById('customSeparator');
+                    customInput.style.display = e.target.value === 'custom' ? 'block' : 'none';
+                });
+            }
+            
+            handleFiles(fileList) {
+                const newFiles = Array.from(fileList).filter(file => {
+                    // Check if file type is supported
+                    const supportedTypes = ['.txt', '.md', '.text', '.log', '.csv', '.py', '.js', '.html', '.css'];
+                    const extension = '.' + file.name.split('.').pop().toLowerCase();
+                    return supportedTypes.includes(extension);
+                });
+                
+                // Add to files array (avoiding duplicates)
+                newFiles.forEach(file => {
+                    const exists = this.files.some(f => f.name === file.name && f.size === file.size);
+                    if (!exists) {
+                        this.files.push(file);
+                    }
+                });
+                
+                this.updateFileList();
+            }
+            
+            updateFileList() {
+                const filesSection = document.getElementById('filesSection');
+                const fileCount = document.getElementById('fileCount');
+                const fileList = document.getElementById('fileList');
+                const mergeBtn = document.getElementById('mergeBtn');
+                
+                if (this.files.length === 0) {
+                    filesSection.style.display = 'none';
+                    mergeBtn.disabled = true;
+                    return;
+                }
+                
+                filesSection.style.display = 'block';
+                fileCount.textContent = `${this.files.length} file${this.files.length !== 1 ? 's' : ''} selected`;
+                mergeBtn.disabled = false;
+                
+                // Sort files if option is enabled
+                const sortFiles = document.getElementById('sortFiles').checked;
+                const filesToShow = sortFiles ? [...this.files].sort((a, b) => a.name.localeCompare(b.name)) : this.files;
+                
+                fileList.innerHTML = filesToShow.map((file, index) => `
+                    <div class="file-item">
+                        <div class="file-info">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-details">${this.formatFileSize(file.size)} • ${file.type || 'text/plain'}</div>
+                        </div>
+                        <button class="remove-file" onclick="merger.removeFile('${file.name}', ${file.size})">×</button>
+                    </div>
+                `).join('');
+            }
+            
+            removeFile(name, size) {
+                this.files = this.files.filter(f => !(f.name === name && f.size === size));
+                this.updateFileList();
+            }
+            
+            clearFiles() {
+                this.files = [];
+                this.updateFileList();
+                document.getElementById('fileInput').value = '';
+            }
+            
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            async mergeFiles() {
+                if (this.files.length === 0) return;
+                
+                // Show progress section
+                document.getElementById('progressSection').style.display = 'block';
+                document.getElementById('resultSection').style.display = 'none';
+                
+                const headerStyle = document.getElementById('headerStyle').value;
+                const separatorSelect = document.getElementById('separator').value;
+                const customSeparator = document.getElementById('customSeparator').value;
+                const separator = separatorSelect === 'custom' ? customSeparator : separatorSelect.replace(/\\n/g, '\n');
+                const includeStats = document.getElementById('includeStats').checked;
+                const includeToc = document.getElementById('includeToc').checked;
+                const sortFiles = document.getElementById('sortFiles').checked;
+                const outputName = document.getElementById('outputName').value || 'merged_documents.txt';
+                
+                let mergedContent = [];
+                const timestamp = new Date().toLocaleString();
+                
+                // Add header
+                mergedContent.push(`Document Merger Output\nGenerated: ${timestamp}\nTotal Files: ${this.files.length}\n`);
+                mergedContent.push('='.repeat(80) + '\n\n');
+                
+                // Sort files if requested
+                const filesToProcess = sortFiles ? [...this.files].sort((a, b) => a.name.localeCompare(b.name)) : this.files;
+                
+                // Add table of contents
+                if (includeToc) {
+                    mergedContent.push('TABLE OF CONTENTS:\n');
+                    mergedContent.push('-'.repeat(20) + '\n');
+                    filesToProcess.forEach((file, index) => {
+                        const sizeStr = includeStats ? ` (${this.formatFileSize(file.size)})` : '';
+                        mergedContent.push(`${(index + 1).toString().padStart(2)}. ${file.name}${sizeStr}\n`);
+                    });
+                    mergedContent.push('\n' + '='.repeat(80) + '\n\n');
+                }
+                
+                // Process each file
+                for (let i = 0; i < filesToProcess.length; i++) {
+                    const file = filesToProcess[i];
+                    const progress = ((i + 1) / filesToProcess.length) * 100;
+                    
+                    // Update progress
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('progressText').textContent = `${Math.round(progress)}% - Processing ${file.name}`;
+                    
+                    try {
+                        // Read file content
+                        const content = await this.readFileContent(file);
+                        
+                        // Add file header
+                        const fileHeader = this.createFileHeader(file, headerStyle, includeStats);
+                        mergedContent.push(fileHeader);
+                        
+                        // Add content
+                        mergedContent.push(content);
+                        
+                        // Add separator (except for last file)
+                        if (i < filesToProcess.length - 1) {
+                            mergedContent.push(separator);
+                        }
+                        
+                    } catch (error) {
+                        console.error(`Error reading file ${file.name}:`, error);
+                        mergedContent.push(`[Error reading file: ${file.name}]\n\n`);
+                    }
+                    
+                    // Small delay to show progress
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                
+                // Create download
+                const finalContent = mergedContent.join('');
+                this.createDownload(finalContent, outputName);
+                
+                // Show result section
+                document.getElementById('progressSection').style.display = 'none';
+                document.getElementById('resultSection').style.display = 'block';
+                
+                // Update stats
+                const stats = `${filesToProcess.length} files merged • ${this.formatFileSize(new Blob([finalContent]).size)} total size`;
+                document.getElementById('mergeStats').textContent = stats;
+            }
+            
+            readFileContent(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.onerror = (e) => reject(e);
+                    reader.readAsText(file);
+                });
+            }
+            
+            createFileHeader(file, style, includeStats) {
+                const filename = file.name;
+                
+                switch (style) {
+                    case 'none':
+                        return '';
+                    case 'simple':
+                        return `\n${'='.repeat(60)}\nFILE: ${filename}\n${'='.repeat(60)}\n\n`;
+                    case 'detailed':
+                        const size = this.formatFileSize(file.size);
+                        const modified = file.lastModified ? new Date(file.lastModified).toLocaleString() : 'Unknown';
+                        let header = `\n${'='.repeat(80)}\n`;
+                        header += `FILE: ${filename}\n`;
+                        if (includeStats) {
+                            header += `SIZE: ${size}\n`;
+                            header += `MODIFIED: ${modified}\n`;
+                        }
+                        header += `${'='.repeat(80)}\n\n`;
+                        return header;
+                    case 'markdown':
+                        return `\n\n## ${filename}\n\n`;
+                    default:
+                        return `\n--- ${filename} ---\n\n`;
+                }
+            }
+            
+            createDownload(content, filename) {
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const downloadBtn = document.getElementById('downloadBtn');
+                downloadBtn.href = url;
+                downloadBtn.download = filename;
+            }
+        }
+        
+        // Initialize the merger
+        const merger = new DocumentMerger();
+    </script>
+    
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="playbook-logo-container">
+                <p class="powered-by">Powered by:</p>
+                <img src="images/white logo 2.png" alt="Playbook MPR Logo" class="playbook-logo">
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
